@@ -136,6 +136,19 @@ _Note_ difficulty values may be outdated in these examples.
     }
     ```
 
+## Logging and privacy
+
+Work requests are processed as before, but routine logs omit request roots (hashes)
+and generated work values. Successful work generation logs the elapsed time and
+requested difficulty as `Work generated in <ms>ms for difficulty <hex>`.
+Cancellation and validation log the operation without the root. GPU diagnostics
+retain error messages and the GPU index, but invalid-work diagnostics omit the
+root and candidate work. Benchmark and status RPCs are unchanged.
+
+Log consumers that parsed the previous `Generated for <root> in ...` or
+`Received work for <root>` messages must be updated before deployment. This change
+does not delete historical logs or alter the RPC response fields.
+
 ## Benchmarking
 
 Example request:
