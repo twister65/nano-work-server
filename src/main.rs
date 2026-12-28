@@ -343,12 +343,6 @@ impl RpcService {
         let start = Instant::now();
         match command {
             RpcCommand::WorkGenerate(root, difficulty, multiplier) => {
-                let now: DateTime<Utc> = Utc::now();
-                let _ = println!(
-                    "{} Received work for {}",
-                    now.format("%T"),
-                    hex::encode_upper(&root)
-                );
                 let difficulty = match multiplier {
                     None => difficulty.unwrap_or(LIVE_DIFFICULTY),
                     Some(multiplier) => self.from_multiplier(multiplier),
@@ -359,9 +353,8 @@ impl RpcService {
                         let result_multiplier = self.to_multiplier(result_difficulty);
                         let now: DateTime<Utc> = Utc::now();
                         let _ = println!(
-                            "{} Generated for {} in {}ms for difficulty {:x}",
+                            "{} Work generated in {}ms for difficulty {:x}",
                             now.format("%T"),
-                            hex::encode_upper(&root),
                             start.elapsed().as_millis(),
                             difficulty
                         );
@@ -391,12 +384,12 @@ impl RpcService {
                 }
             }
             RpcCommand::WorkCancel(root) => {
-                let _ = println!("Cancel {}", hex::encode_upper(&root));
+                let _ = println!("Work cancellation requested");
                 self.cancel_work(root);
                 Ok((StatusCode::OK, json!({})))
             }
             RpcCommand::WorkValidate(root, work, difficulty, multiplier) => {
-                let _ = println!("Validate {}", hex::encode_upper(&root));
+                let _ = println!("Work validation requested");
                 let difficulty_l = match multiplier {
                     None => difficulty.unwrap_or(LIVE_DIFFICULTY),
                     Some(multiplier) => self.from_multiplier(multiplier),
@@ -700,10 +693,8 @@ async fn main() {
                         consecutive_gpu_invalid_work_errors = 0;
                     } else {
                         eprintln!(
-                            "GPU {} returned invalid work {} for root {}",
+                            "GPU {} returned invalid work",
                             gpu_i,
-                            hex::encode(&out),
-                            hex::encode_upper(&root),
                         );
                         if consecutive_gpu_invalid_work_errors >= 3 {
                             eprintln!("GPU {} returned invalid work 3 consecutive times, abandoning it for this work", gpu_i);

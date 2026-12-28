@@ -17,6 +17,8 @@ jobs:
           toolchain: stable
       - name: Build
         run: cargo build
+      - name: Test privacy and RPC regression
+        run: cargo test --locked
   release-linux:
     runs-on: ubuntu-latest
     steps:
